@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Calculadora Profissional</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* Container principal com efeito glassmorphism moderno */
+    .calculator {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(2px);
+      border-radius: 42px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .calculator:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Display com estilo premium e feedback visual */
+    .display-wrapper {
+      margin-bottom: 24px;
+      background: #0f1217;
+      border-radius: 28px;
+      padding: 4px 20px;
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .display {
+      width: 100%;
+      height: 90px;
+      font-size: 2.8rem;
+      font-weight: 500;
+      text-align: right;
+      padding: 16px 8px;
+      border: none;
+      background: transparent;
+      color: #f1f5f9;
+      font-family: 'Segoe UI', 'Courier New', monospace;
+      letter-spacing: 1px;
+      outline: none;
+      transition: all 0.1s ease;
+    }
+
+    .display:focus {
+      color: #ffffff;
+    }
+
+    /* Grade de botões responsiva */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* Estilo base dos botões */
+    button {
+      height: 72px;
+      font-size: 1.6rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 28px;
+      cursor: pointer;
+      transition: all 0.15s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      font-family: inherit;
+      background: #1e293b;
+      color: #e2e8f0;
+      box-shadow: 0 5px 0 #0f172a;
+      transform: translateY(-2px);
+      letter-spacing: 0.5px;
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f172a;
+    }
+
+    /* Botões numéricos com leve destaque */
+    button:not(.operator):not(.equal):not(.clear):not(.special) {
+      background: #2d3a4e;
+      color: #facc15;
+      font-weight: 600;
+      box-shadow: 0 5px 0 #1e293b;
+    }
+
+    button:not(.operator):not(.equal):not(.clear):not(.special):active {
+      background: #1f2a3c;
+    }
+
+    /* Operadores matemáticos */
+    .operator {
+      background: #f97316;
+      color: white;
+      font-size: 1.9rem;
+      font-weight: 700;
+      box-shadow: 0 5px 0 #c2410c;
+    }
+
+    .operator:active {
+      background: #ea580c;
+    }
+
+    /* Botão de igual destaque */
+    .equal {
+      background: #10b981;
+      color: white;
+      font-size: 1.8rem;
+      font-weight: bold;
+      box-shadow: 0 5px 0 #047857;
+      grid-column: span 1;
+    }
+
+    .equal:active {
+      background: #059669;
+    }
+
+    /* Botão de limpeza (C) */
+    .clear {
+      background: #ef4444;
+      color: white;
+      box-shadow: 0 5px 0 #b91c1c;
+      letter-spacing: 1px;
+    }
+
+    .clear:active {
+      background: #dc2626;
+    }
+
+    /* Botão de backspace (⌫) */
+    .backspace {
+      background: #64748b;
+      color: #f8fafc;
+      font-size: 1.4rem;
+      font-weight: bold;
+      box-shadow: 0 5px 0 #334155;
+    }
+
+    .backspace:active {
+      background: #475569;
+    }
+
+    /* Botão de porcentagem */
+    .percent {
+      background: #475569;
+      color: #facc15;
+      font-size: 1.4rem;
+      box-shadow: 0 5px 0 #1e293b;
+    }
+
+    /* Layout responsivo para telas pequenas */
+    @media (max-width: 450px) {
+      .calculator {
+        padding: 16px;
+      }
+      button {
+        height: 62px;
+        font-size: 1.4rem;
+      }
+      .display {
+        font-size: 2.2rem;
+        height: 75px;
+      }
+      .buttons {
+        gap: 10px;
+      }
+    }
+
+    /* Animação sutil de erro */
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+      100% { transform: translateX(0); }
+    }
+
+    .error-shake {
+      animation: shake 0.2s ease-in-out 0s 2;
+      color: #ff8a8a !important;
+    }
+
+    /* Rodapé sutil com informação */
+    .credit {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display-wrapper">
+    <input type="text" id="display" class="display" readonly aria-label="visor da calculadora" inputmode="none">
+  </div>
+  <div class="buttons">
+    <!-- Linha 1: C, ⌫, %, ÷ -->
+    <button onclick="calculator.clear()" class="clear" aria-label="limpar tudo">C</button>
+    <button onclick="calculator.backspace()" class="backspace" aria-label="apagar último caractere">⌫</button>
+    <button onclick="calculator.percent()" class="percent" aria-label="porcentagem">%</button>
+    <button onclick="calculator.appendOperator('/')" class="operator" aria-label="divisão">÷</button>
+
+    <!-- Linha 2: 7,8,9,× -->
+    <button onclick="calculator.appendNumber('7')">7</button>
+    <button onclick="calculator.appendNumber('8')">8</button>
+    <button onclick="calculator.appendNumber('9')">9</button>
+    <button onclick="calculator.appendOperator('*')" class="operator" aria-label="multiplicação">×</button>
+
+    <!-- Linha 3: 4,5,6,− -->
+    <button onclick="calculator.appendNumber('4')">4</button>
+    <button onclick="calculator.appendNumber('5')">5</button>
+    <button onclick="calculator.appendNumber('6')">6</button>
+    <button onclick="calculator.appendOperator('-')" class="operator" aria-label="subtração">−</button>
+
+    <!-- Linha 4: 1,2,3,+ -->
+    <button onclick="calculator.appendNumber('1')">1</button>
+    <button onclick="calculator.appendNumber('2')">2</button>
+    <button onclick="calculator.appendNumber('3')">3</button>
+    <button onclick="calculator.appendOperator('+')" class="operator" aria-label="adição">+</button>
+
+    <!-- Linha 5: 0, ., = (igual ocupa 2 colunas? mantendo design profissional mas = ao lado direito) -->
+    <button onclick="calculator.appendNumber('0')" style="grid-column: span 1;">0</button>
+    <button onclick="calculator.appendDecimal()" aria-label="ponto decimal">.</button>
+    <button onclick="calculator.calculate()" class="equal" style="grid-column: span 2;" aria-label="igual">=</button>
+  </div>
+  <div class="credit">calculadora profissional · resultado preciso</div>
+</div>
+
+<script>
+  // Classe Calculator com lógica robusta, tratamento de erros, prevenção de múltiplos pontos e operadores consecutivos
+  class CalculatorEngine {
+    constructor(displayElement) {
+      this.display = displayElement;
+      this.reset();
+    }
+
+    reset() {
+      this.currentExpression = '';    // expressão bruta para eval (apenas sanitizada)
+      this.lastResult = null;
+      this.errorFlag = false;
+      this.updateDisplay('0');
+    }
+
+    updateDisplay(value) {
+      if (this.display) {
+        // Limita caracteres para não quebrar layout (máximo 20)
+        let displayValue = value;
+        if (displayValue.length > 22) {
+          displayValue = displayValue.slice(0, 20) + '…';
+        }
+        this.display.value = displayValue;
+      }
+    }
+
+    // Remove animação de erro após um tempo
+    triggerErrorAnimation() {
+      if (!this.display) return;
+      this.display.classList.add('error-shake');
+      setTimeout(() => {
+        if (this.display) this.display.classList.remove('error-shake');
+      }, 400);
+    }
+
+    // Sanitiza a expressão antes do eval - apenas caracteres matemáticos permitidos e substitui ÷ por /
+    sanitizeExpression(expr) {
+      // substitui símbolo visual ÷ por / (necessário para eval)
+      let sanitized = expr.replace(/÷/g, '/').replace(/×/g, '*');
+      // Remove caracteres indesejados (apenas números, operadores, ponto e parênteses futuros, mas mantemos simples)
+      // Permite: 0-9, +, -, *, /, ., %, (para porcentagem tratamos separadamente)
+      // Porcentagem já foi tratada antes, mas para segurança, se sobrar % na expressão, substitui por /100
+      // E também garante que não haja múltiplos operadores consecutivos indevidos, mas o eval vai lidar com isso.
+      if (sanitized.includes('%')) {
+        // Não deve ocorrer pois tratamos % antes, mas por segurança
+        sanitized = sanitized.replace(/%/g, '/100');
+      }
+      // Valida se há somente caracteres seguros: números, operadores, ponto e parênteses simples
+      // Caso contenha letras ou comandos maliciosos, lança erro.
+      if (/[^0-9+\-*/.( )]/g.test(sanitized)) {
+        throw new Error('Expressão inválida');
+      }
+      // Evita divisão por zero em nível de eval? o eval vai gerar Infinity, trataremos depois
+      return sanitized;
+    }
+
+    // Adiciona número (evita zeros à esquerda sem necessidade e melhora UX)
+    appendNumber(num) {
+      if (this.errorFlag) {
+        this.clear();
+      }
+      // Se o display atual for '0' e não tiver ponto decimal, substitui o zero pelo número
+      let currentVal = this.display.value;
+      if (currentVal === '0' && !this.currentExpression.includes('.') && !this.currentExpression.includes('/') && !this.currentExpression.includes('*') && !this.currentExpression.includes('+') && !this.currentExpression.includes('-')) {
+        this.currentExpression = num;
+        this.updateDisplay(num);
+      } else {
+        this.currentExpression += num;
+        this.updateDisplay(this.currentExpression);
+      }
+      this.errorFlag = false;
+    }
+
+    appendOperator(op) {
+      if (this.errorFlag) {
+        this.clear();
+      }
+      let expr = this.currentExpression;
+      if (expr === '') {
+        // Se vazio, começa com "0" + operador (exceção para subtração permite negativo)
+        if (op === '-') {
+          this.currentExpression = '-';
+          this.updateDisplay('-');
+        } else {
+          this.currentExpression = '0' + op;
+          this.updateDisplay(this.currentExpression);
+        }
+        return;
+      }
+
+      // Previne operadores consecutivos: substitui o último operador pelo novo
+      const lastChar = expr[expr.length - 1];
+      if (['+', '-', '*', '/', '÷', '×'].includes(lastChar)) {
+        // substitui o último caractere pelo novo operador (preserva a lógica)
+        this.currentExpression = expr.slice(0, -1) + op;
+        this.updateDisplay(this.currentExpression);
+      } else {
+        this.currentExpression += op;
+        this.updateDisplay(this.currentExpression);
+      }
+      this.errorFlag = false;
+    }
+
+    appendDecimal() {
+      if (this.errorFlag) {
+        this.clear();
+      }
+      // Encontra o último número na expressão atual para evitar múltiplos pontos
+      let expr = this.currentExpression;
+      // Divide a expressão por operadores para pegar o último segmento numérico
+      const tokens = expr.split(/([+\-*/÷×])/);
+      let lastToken = tokens[tokens.length - 1];
+      // Se o último token for um operador ou vazio, adiciona "0." 
+      if (!lastToken || lastToken === '' || ['+', '-', '*', '/', '÷', '×'].includes(lastToken)) {
+        this.currentExpression += '0.';
+        this.updateDisplay(this.currentExpression);
+      } else if (!lastToken.includes('.')) {
+        this.currentExpression += '.';
+        this.updateDisplay(this.currentExpression);
+      }
+      // Se já tiver ponto, não faz nada (evita duplicidade)
+      this.errorFlag = false;
+    }
+
+    // Funcionalidade de porcentagem inteligente: calcula % do último número ou expressão simples
+    percent() {
+      if (this.errorFlag) {
+        this.clear();
+      }
+      let expr = this.currentExpression;
+      if (expr === '' || expr === '-') {
+        return;
+      }
+      try {
+        // Identifica o último número na expressão para aplicar percentual
+        // Exemplo: 50+20% -> 50 + (20% de 50) = 60, mas para UX simples: converte o último número para percentual
+        // Abordagem prática: avaliar temporariamente o último termo. Para simplicidade e robustez, 
+        // vamos pegar o último bloco numérico e converter para /100, substituindo na expressão.
+        const tokens = expr.split(/([+\-*/÷×])/);
+        let lastIdx = tokens.length - 1;
+        let lastSegment = tokens[lastIdx];
+        // Se último segmento for operador, ignora
+        if (!lastSegment || ['+', '-', '*', '/', '÷', '×'].includes(lastSegment)) {
+          return;
+        }
+        // Se o último segmento é um número (pode conter ponto)
+        if (/^[\d.]+$/.test(lastSegment)) {
+          let percentValue = (parseFloat(lastSegment) / 100).toString();
+          // Remove o último segmento e adiciona o valor percentual
+          tokens[lastIdx] = percentValue;
+          let newExpr = tokens.join('');
+          // Limpa a expressão antiga e atualiza
+          this.currentExpression = newExpr;
+          this.updateDisplay(this.currentExpression);
+        }
+      } catch (e) {
+        this.handleError();
+      }
+    }
+
+    backspace() {
+      if (this.errorFlag) {
+        this.clear();
+        return;
+      }
+      let expr = this.currentExpression;
+      if (expr.length > 0) {
+        expr = expr.slice(0, -1);
+        this.currentExpression = expr;
+        if (expr === '') {
+          this.updateDisplay('0');
+        } else {
+          this.updateDisplay(expr);
+        }
+      } else {
+        this.updateDisplay('0');
+      }
+    }
+
+    clear() {
+      this.currentExpression = '';
+      this.errorFlag = false;
+      this.lastResult = null;
+      this.updateDisplay('0');
+    }
+
+    handleError() {
+      this.errorFlag = true;
+      this.updateDisplay('Erro');
+      this.triggerErrorAnimation();
+      // Limpa o erro automaticamente após 1.2 segundos, voltando ao estado anterior?
+      // Para melhor UX, apenas reseta após toque em qualquer botão, mas mantém erro visível até nova ação.
+      // Porém, se o usuário clicar em número, reseta. Vamos configurar timeout para limpar estado interno.
+      setTimeout(() => {
+        if (this.display.value === 'Erro') {
+          // não reseta automaticamente o valor para não confundir, mas limpa flag
+          // O usuário precisa pressionar C ou número para limpar totalmente.
+        }
+      }, 800);
+    }
+
+    calculate() {
+      if (this.errorFlag) {
+        this.clear();
+      }
+      let expr = this.currentExpression;
+      if (expr === '' || expr === '-') {
+        return;
+      }
+
+      try {
+        // Converte símbolos visuais para operadores JS
+        let computeExpr = expr.replace(/÷/g, '/').replace(/×/g, '*');
+        // Verifica se há divisão por zero implícita (expressão como "5/0")
+        if (/(\/0(?!\d))|(\/0\.?0*$)/.test(computeExpr)) {
+          throw new Error('Divisão por zero');
+        }
+        // Validação extra para evitar eval malicioso: somente caracteres matemáticos
+        if (!/^[\d+\-*/%.()\s]+$/.test(computeExpr)) {
+          throw new Error('Caracteres inválidos');
+        }
+        // eslint-disable-next-line no-eval
+        let result = eval(computeExpr);
+        // Tratamento para resultados Infinity ou NaN
+        if (!isFinite(result) || isNaN(result)) {
+          throw new Error('Operação inválida');
+        }
+        // Arredondamento para evitar decimais excessivas (máximo 8 casas)
+        if (typeof result === 'number') {
+          result = parseFloat(result.toFixed(8));
+          // Remove trailing zeros em representação .0
+          if (Number.isInteger(result)) {
+            result = result.toFixed(0);
+          } else {
+            result = result.toString();
+          }
+        }
+        const finalResult = result.toString();
+        this.currentExpression = finalResult;
+        this.lastResult = finalResult;
+        this.updateDisplay(finalResult);
+        this.errorFlag = false;
+      } catch (error) {
+        this.handleError();
+        this.currentExpression = '';
+      }
+    }
+  }
+
+  // Inicialização e exportação para o escopo global com namespace
+  const displayInput = document.getElementById('display');
+  const calculator = new CalculatorEngine(displayInput);
+
+  // Adiciona suporte a teclado físico (acessibilidade profissional)
+  window.addEventListener('keydown', (e) => {
+    const key = e.key;
+    // Previne comportamento padrão em alguns casos (ex: evitar envio de formulário)
+    const controlKeys = ['Enter', 'Escape', 'Backspace', 'Delete', '%', '*', '/', '+', '-', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    if (controlKeys.includes(key) || (key >= '0' && key <= '9') || key === '.' || key === '%' || key === '*' || key === '/' || key === '+' || key === '-' || key === 'Enter' || key === 'Backspace' || key === 'Delete') {
+      e.preventDefault();
+    }
+
+    // Mapeamento das teclas
+    if (key >= '0' && key <= '9') {
+      calculator.appendNumber(key);
+    } else if (key === '.') {
+      calculator.appendDecimal();
+    } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+      let mappedOp = key;
+      if (key === '/') mappedOp = '/';
+      if (key === '*') mappedOp = '*';
+      calculator.appendOperator(mappedOp);
+    } else if (key === 'Enter') {
+      calculator.calculate();
+    } else if (key === 'Backspace') {
+      calculator.backspace();
+    } else if (key === 'Delete' || key === 'Escape') {
+      calculator.clear();
+    } else if (key === '%') {
+      calculator.percent();
+    }
+  });
+
+  // Expor globalmente para onclick funcionar (já que os botões chamam calculator.method)
+  window.calculator = calculator;
+</script>
+</body>
+</html>
